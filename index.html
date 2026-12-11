@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龍華食記 LHU Foodies｜龍華科大周邊美食指南</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts：Noto Sans TC 與 Noto Serif TC 營造雜誌質感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind 自訂主題色系 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        warmwhite: '#FFFFFF',
+                        espresso: '#3B2F2F',
+                        mocha: '#6E5A52',
+                        terracotta: '#D96B27',
+                        terracottaHover: '#B8541A',
+                        softamber: '#F6E7D8',
+                        sand: '#EAE2D6'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 全域平滑捲動與基本字體設定 */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #FAF8F5;
+            color: #3B2F2F;
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+        /* 隱藏橫向分類列的預設捲軸，保持版面乾淨 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 卡片與彈窗微動畫 */
+        .food-card {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+        .food-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(59, 47, 47, 0.08), 0 8px 10px -6px rgba(59, 47, 47, 0.04);
+        }
+        .food-card img {
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .food-card:hover img {
+            transform: scale(1.06);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes toastSlideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-animate {
+            animation: toastSlideUp 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-softamber selection:text-espresso">
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-sand transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                
+                <!-- 品牌 Logo -->
+                <a href="#" id="logo-btn" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm group-hover:bg-terracottaHover transition-colors">
+                        <!-- 碗與筷子 SVG 圖示 -->
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M5 11a7 7 0 0014 0M9 18h6M12 3l6 5M9 4l9 4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-espresso leading-none">龍華食記</h1>
+                        <p class="text-[11px] font-medium tracking-widest text-mocha uppercase mt-0.5">LHU Foodies</p>
+                    </div>
+                </a>
+
+                <!-- 搜尋框 (電腦版置中，手機版自動換行滿版) -->
+                <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-md md:mx-6">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-mocha">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+                            </svg>
+                        </span>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="搜尋店名、餐點、萬壽路、迴龍..." 
+                            class="w-full pl-10 pr-9 py-2.5 bg-white border border-sand rounded-full text-sm text-espresso placeholder-mocha/60 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition-all shadow-sm"
+                        >
+                        <button id="clear-search-btn" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-mocha hover:text-espresso" aria-label="清除搜尋">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 功能按鈕列 -->
+                <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-2.5">
+                    <!-- 收藏清單切換按鈕 -->
+                    <button id="fav-filter-btn" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-sand bg-white text-espresso hover:bg-softamber/50 text-xs sm:text-sm font-medium transition-all shadow-sm" title="檢視收藏清單">
+                        <svg id="fav-filter-icon" class="w-4 h-4 text-mocha transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span class="hidden sm:inline">收藏</span>
+                        <span id="fav-count-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-softamber text-terracotta">0</span>
+                    </button>
+
+                    <!-- 今天吃什麼？隨機抽籤按鈕 -->
+                    <button id="open-randomizer-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-xs sm:text-sm font-medium transition-all shadow-sm hover:shadow active:scale-95">
+                        <span>🎲</span>
+                        <span>今天吃什麼？</span>
+                    </button>
+
+                    <!-- 投稿美食按鈕 -->
+                    <button id="open-submit-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-espresso hover:bg-mocha text-white text-xs sm:text-sm font-medium transition-all shadow-sm active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span class="hidden sm:inline">投稿美食</span>
+                        <span class="sm:hidden">投稿</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主要內容區 ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- Hero 精選區塊 (雜誌封面風格) -->
+        <section id="hero-section" class="mb-10 sm:mb-14">
+            <div class="relative rounded-3xl overflow-hidden bg-espresso text-white shadow-xl grid grid-cols-1 lg:grid-cols-12 min-h-[380px] sm:min-h-[420px]">
+                <!-- 左側/背景圖片 -->
+                <div class="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto overflow-hidden">
+                    <img 
+                        id="hero-image"
+                        src="https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1200&q=80" 
+                        onerror="this.onerror=null;this.src='https://placehold.co/1200x800/3B2F2F/FAF8F5?text=LHU+Foodies+Featured';"
+                        alt="本週精選美食" 
+                        class="w-full h-full object-cover"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-espresso/30 lg:to-espresso"></div>
+                    <div class="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-2">
+                        <span class="px-3 py-1 rounded-full bg-terracotta text-white text-xs font-bold tracking-wider uppercase shadow">本週編輯激推</span>
+                        <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm text-white text-xs font-medium">萬壽路一段</span>
+                    </div>
+                </div>
+
+                <!-- 右側文字內容 -->
+                <div class="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-espresso">
+                    <div class="flex items-center gap-2 text-softamber text-xs font-medium tracking-widest uppercase mb-3">
+                        <span>ISSUE NO. 24</span>
+                        <span>•</span>
+                        <span>龍華深夜食堂特輯</span>
+                    </div>
+                    <h2 id="hero-title" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug mb-4">
+                        龍華街口老字號｜阿明師炭烤雞排與古早味魯肉飯
+                    </h2>
+                    <p id="hero-excerpt" class="text-sand/90 text-sm sm:text-base leading-relaxed mb-6 line-clamp-3">
+                        每到下課尖峰或期中考週的深夜，龍華街口總是飄出陣陣炭火焦香。先炸後烤、刷上獨門中藥秘製醬汁的巨無霸雞排，配上一碗肥瘦相間的手切魯肉飯，是每個龍華人畢業後最想念的味道。
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-sand/80 mb-7">
+                        <span class="flex items-center gap-1">⭐ 4.9 學生激推</span>
+                        <span class="flex items-center gap-1">🚶 步行 2 分鐘</span>
+                        <span class="flex items-center gap-1">💰 $65 - $130</span>
+                    </div>
+                    <div>
+                        <button id="hero-read-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-medium text-sm transition-all shadow-md hover:shadow-lg active:scale-95">
+                            <span>閱讀完整食記</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分類篩選列與狀態提示 ==================== -->
+        <section class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-espresso">探索周邊美味</h3>
+                    <p id="result-subtitle" class="text-sm text-mocha mt-1">精選龍華科大、迴龍捷運站、萬壽路一段與三多路人氣食記</p>
+                </div>
+                <div class="text-xs font-medium text-mocha bg-white px-3.5 py-1.5 rounded-full border border-sand self-start sm:self-auto">
+                    共收錄 <span id="article-count" class="text-terracotta font-bold text-sm">0</span> 篇食記
+                </div>
+            </div>
+
+            <!-- 分類膠囊按鈕列 -->
+            <div id="category-bar" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2">
+                <!-- 由 JS 動態產生 -->
+            </div>
+        </section>
+
+        <!-- ==================== 美食文章卡片網格 ==================== -->
+        <section>
+            <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- 卡片由 JS 動態渲染 -->
+            </div>
+
+            <!-- 查無資料時的空狀態 -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-sand shadow-sm">
+                <div class="text-5xl mb-4">🍽️</div>
+                <h4 class="font-serif text-xl font-bold text-espresso mb-2">找不到符合條件的美食</h4>
+                <p class="text-sm text-mocha mb-6">試試看切換其他分類、清除搜尋關鍵字，或是直接投稿你的口袋名單！</p>
+                <button id="reset-filters-btn" class="px-5 py-2.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-medium transition-colors">
+                    顯示全部美食
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 頁尾 ==================== -->
+    <footer class="mt-16 border-t border-sand bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <span class="font-serif text-lg font-bold text-espresso">龍華食記 LHU Foodies</span>
+                <span class="text-sand">|</span>
+                <span class="text-xs text-mocha">桃園龜山・迴龍・萬壽路一段校園美食誌</span>
+            </div>
+            <p class="text-xs text-mocha/80">© 2026 龍華食記 LHU Foodies. 由熱愛美食的龍華人共同維護。</p>
+        </div>
+    </footer>
+
+    <!-- ==================== 1. 文章詳情彈窗 (Detail Modal) ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-espresso/60 backdrop-blur-sm p-3 sm:p-6 flex items-start justify-center">
+        <div class="modal-animate relative w-full max-w-3xl bg-cream rounded-3xl shadow-2xl overflow-hidden my-4 sm:my-8 border border-sand">
+            <!-- 關閉按鈕 -->
+            <button id="close-detail-modal" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center backdrop-blur-md transition-colors" aria-label="關閉">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- 頂部大圖 -->
+            <div class="relative h-60 sm:h-80 w-full bg-espresso">
+                <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
+                    <div>
+                        <span id="modal-category" class="inline-block px-3 py-1 rounded-full bg-terracotta text-white text-xs font-bold mb-2 shadow">分類</span>
+                        <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">店名</h2>
+                    </div>
+                    <button id="modal-fav-btn" class="shrink-0 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-espresso flex items-center justify-center shadow-md transition-transform active:scale-90" aria-label="收藏此店">
+                        <svg id="modal-fav-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 文章主體內容 -->
+            <div class="p-5 sm:p-8 space-y-6">
+                
+                <!-- 店家資訊卡 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-4 rounded-2xl border border-sand shadow-sm">
+                    <div>
+                        <p class="text-[11px] text-mocha mb-0.5">📍 店家位置</p>
+                        <p id="modal-location" class="text-xs sm:text-sm font-bold text-espresso">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-mocha mb-0.5">🚶 距離校門</p>
+                        <p id="modal-distance" class="text-xs sm:text-sm font-bold text-espresso">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-mocha mb-0.5">💰 價位區間</p>
+                        <p id="modal-price" class="text-xs sm:text-sm font-bold text-terracotta">-</p>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-mocha mb-0.5">⭐ 學生評分</p>
+                        <p id="modal-rating" class="text-xs sm:text-sm font-bold text-espresso">-</p>
+                    </div>
+                    <div class="col-span-2 sm:col-span-4 pt-2 border-t border-sand/60 flex items-center gap-2 text-xs text-mocha">
+                        <span>🕒 營業時間：</span>
+                        <span id="modal-hours" class="font-medium text-espresso">-</span>
+                    </div>
+                </div>
+
+                <!-- 必點推薦菜單 -->
+                <div>
+                    <h4 class="font-serif text-base font-bold text-espresso mb-2.5 flex items-center gap-2">
+                        <span>🍴</span> 龍華人必點推薦
+                    </h4>
+                    <div id="modal-must-order" class="flex flex-wrap gap-2">
+                        <!-- 由 JS 渲染標籤 -->
+                    </div>
+                </div>
+
+                <!-- 完整心得文章 -->
+                <div>
+                    <h4 class="font-serif text-base font-bold text-espresso mb-2.5 flex items-center gap-2">
+                        <span>📝</span> 完整食記心得
+                    </h4>
+                    <div id="modal-content" class="text-sm sm:text-base text-espresso/90 leading-relaxed space-y-3 bg-white p-5 rounded-2xl border border-sand/70">
+                        <!-- 由 JS 渲染段落 -->
+                    </div>
+                </div>
+
+                <!-- 互動式學生留言區 -->
+                <div class="pt-4 border-t border-sand">
+                    <h4 class="font-serif text-lg font-bold text-espresso mb-4 flex items-center justify-between">
+                        <span>💬 學生留言討論區</span>
+                        <span id="modal-comment-count" class="text-xs font-sans font-medium text-mocha bg-softamber px-2.5 py-1 rounded-full">0 則留言</span>
+                    </h4>
+
+                    <!-- 留言列表 -->
+                    <div id="modal-comments-list" class="space-y-3 mb-5 max-h-60 overflow-y-auto pr-1">
+                        <!-- 由 JS 渲染留言 -->
+                    </div>
+
+                    <!-- 新增留言表單 -->
+                    <form id="comment-form" class="bg-white p-4 rounded-2xl border border-sand space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input 
+                                type="text" 
+                                id="comment-author" 
+                                placeholder="你的系級/暱稱 (例：資工大三)" 
+                                required
+                                class="sm:col-span-1 px-3.5 py-2 rounded-xl border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+                            >
+                            <input 
+                                type="text" 
+                                id="comment-text" 
+                                placeholder="分享你的用餐心得或隱藏吃法..." 
+                                required
+                                class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+                            >
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2 rounded-full bg-espresso hover:bg-mocha text-white text-xs sm:text-sm font-medium transition-colors">
+                                送出留言
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 「今天吃什麼？」隨機推薦彈窗 ==================== -->
+    <div id="randomizer-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-espresso/60 backdrop-blur-sm p-4 flex items-center justify-center">
+        <div class="modal-animate relative w-full max-w-md bg-cream rounded-3xl shadow-2xl p-6 sm:p-8 border border-sand text-center">
+            <button id="close-randomizer-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sand/50 hover:bg-sand text-espresso flex items-center justify-center transition-colors" aria-label="關閉">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-softamber text-3xl flex items-center justify-center mb-3 shadow-inner">🎲</div>
+            <h3 class="font-serif text-2xl font-bold text-espresso">今天吃什麼？</h3>
+            <p class="text-xs sm:text-sm text-mocha mt-1 mb-5">解決龍華人的選擇困難症，讓命運決定下一餐！</p>
+
+            <!-- 分類選擇 -->
+            <div class="mb-5 text-left">
+                <label for="random-category-select" class="block text-xs font-medium text-mocha mb-1.5">想吃哪一類？</label>
+                <select id="random-category-select" class="w-full px-4 py-2.5 rounded-xl bg-white border border-sand text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    <option value="全部">全部美食隨機抽</option>
+                    <option value="銅板小吃">銅板小吃</option>
+                    <option value="早午餐">早午餐</option>
+                    <option value="正餐便當">正餐便當</option>
+                    <option value="宵夜激推">宵夜激推</option>
+                    <option value="飲料甜點">飲料甜點</option>
+                    <option value="聚餐首選">聚餐首選</option>
+                </select>
+            </div>
+
+            <!-- 抽籤結果顯示框 -->
+            <div id="random-result-box" class="bg-white rounded-2xl border-2 border-dashed border-sand p-5 mb-6 min-h-[150px] flex flex-col items-center justify-center transition-all">
+                <p class="text-sm text-mocha">點擊下方按鈕開始抽籤 👇</p>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="flex flex-col gap-2.5">
+                <button id="spin-random-btn" class="w-full py-3 rounded-full bg-terracotta hover:bg-terracottaHover text-white font-bold text-sm transition-all shadow-md active:scale-95">
+                    開始抽籤！
+                </button>
+                <button id="random-open-detail-btn" class="hidden w-full py-2.5 rounded-full bg-espresso hover:bg-mocha text-white font-medium text-sm transition-all">
+                    直接看這家食記 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. 「投稿新美食」彈窗 ==================== -->
+    <div id="submit-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-espresso/60 backdrop-blur-sm p-3 sm:p-6 flex items-start justify-center">
+        <div class="modal-animate relative w-full max-w-xl bg-cream rounded-3xl shadow-2xl p-6 sm:p-8 border border-sand my-6">
+            <button id="close-submit-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sand/50 hover:bg-sand text-espresso flex items-center justify-center transition-colors" aria-label="關閉">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <h3 class="font-serif text-2xl font-bold text-espresso mb-1">投稿龍華周邊美食</h3>
+            <p class="text-xs sm:text-sm text-mocha mb-6">把你的口袋名單分享給所有龍華同學！送出後將立即發佈。</p>
+
+            <form id="submit-food-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">店家名稱 *</label>
+                        <input type="text" id="sub-name" required placeholder="例：阿婆古早味麵店" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">美食分類 *</label>
+                        <select id="sub-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                            <option value="銅板小吃">銅板小吃</option>
+                            <option value="早午餐">早午餐</option>
+                            <option value="正餐便當">正餐便當</option>
+                            <option value="宵夜激推">宵夜激推</option>
+                            <option value="飲料甜點">飲料甜點</option>
+                            <option value="聚餐首選">聚餐首選</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">地點區域 *</label>
+                        <input type="text" id="sub-location" required placeholder="例：萬壽路一段" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">價位區間 *</label>
+                        <input type="text" id="sub-price" required placeholder="例：$80-$140" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">步行時間 *</label>
+                        <input type="text" id="sub-distance" required placeholder="例：步行 4 分鐘" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">必點餐點 (用逗號分隔) *</label>
+                        <input type="text" id="sub-must-order" required placeholder="例：招牌乾麵, 滷味拼盤" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-mocha mb-1">學生評分 (1.0 - 5.0) *</label>
+                        <input type="number" id="sub-rating" min="1" max="5" step="0.1" value="4.5" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-mocha mb-1">一句話短評 *</label>
+                    <input type="text" id="sub-summary" required placeholder="例：份量超大又便宜，月底救星！" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-mocha mb-1">完整食記心得 *</label>
+                    <textarea id="sub-content" rows="4" required placeholder="分享這家店的環境、口味特色、推薦原因..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40"></textarea>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-3">
+                    <button type="button" id="cancel-submit-btn" class="px-5 py-2.5 rounded-full border border-sand bg-white text-mocha hover:bg-sand/30 text-sm font-medium transition-colors">
+                        取消
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaHover text-white text-sm font-bold transition-colors shadow-md">
+                        立即發佈食記
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== Toast 提示訊息元件 (取代 alert) ==================== -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
+
+    <!-- ==================== JavaScript 核心邏輯 ==================== -->
+    <script>
+        /**
+         * 1. 預設精選美食資料庫 (貼近龍華科大、迴龍、萬壽路一段、龍華街、三多路生活圈)
+         */
+        const DEFAULT_ARTICLES = [
+            {
+                id: 'lhu-1',
+                name: '阿明師炭烤雞排與古早味魯肉飯',
+                category: '宵夜激推',
+                location: '龍華街口（萬壽路一段巷內）',
+                distance: '步行 2 分鐘',
+                price: '$65 - $130',
+                hours: '17:00 - 01:00（週日公休）',
+                rating: 4.9,
+                image: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80',
+                summary: '先炸後烤的秘製醬汁雞排配手切魯肉飯，龍華人深夜讀書與打完球的靈魂救贖。',
+                mustOrder: ['炭烤蜜汁雞排', '手切魯肉飯（大）', '酥炸甜不辣', '貢丸湯'],
+                content: [
+                    '每到下課尖峰或期中考週的深夜，龍華街口總是飄出陣陣迷人的炭火焦香。阿明師在這裡經營超過十年，是無數龍華學長姐口耳相傳的必吃名單。',
+                    '招牌炭烤雞排採用厚實的溫體雞胸肉，先高溫油炸鎖住肉汁，再放到炭火上刷上獨門中藥甜鹹醬汁烤至微焦，咬下去外皮酥脆帶點炭香，肉質卻依然鮮嫩多汁。',
+                    '如果肚子特別餓，強烈建議再點一碗手切魯肉飯，肥瘦比例抓得恰到好處，淋上滿滿膠質的滷汁配點酸菜，百元出頭就能吃得超級滿足！'
+                ],
+                comments: [
+                    { author: '資工大三・阿凱', text: '半夜寫專題必買！雞排一定要加小辣跟檸檬汁，超爽！', time: '2 天前' },
+                    { author: '文創系・小魚', text: '魯肉飯的滷汁真的很香，每次都會忍不住加點一顆半熟荷包蛋。', time: '5 天前' }
+                ]
+            },
+            {
+                id: 'lhu-2',
+                name: '晨光木盤・手作早午餐',
+                category: '早午餐',
+                location: '萬壽路一段（近校門口天橋）',
+                distance: '步行 3 分鐘',
+                price: '$95 - $180',
+                hours: '07:00 - 14:30',
+                rating: 4.7,
+                image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=900&q=80',
+                summary: '早八下課後的溫柔慰藉！酥脆蛋餅與厚切吐司搭配鮮奶茶，店內採光極佳。',
+                mustOrder: ['熔岩起司薯餅蛋餅', '花生培根厚牛堡', '手作鮮奶茶'],
+                content: [
+                    '位於萬壽路一段上的「晨光木盤」，以溫暖的木質調裝潢與大片落地窗聞名，即使只是吃頓平價早午餐，也能擁有咖啡廳般的悠閒氛圍。',
+                    '店內人氣第一名是「熔岩起司薯餅蛋餅」，餅皮煎得金黃微脆，裡頭包著現炸卡滋薯餅與會牽絲的雙色起司，沾一點老闆特調的蒜蓉醬油膏簡直絕配。',
+                    '早十或沒早八的早晨，很適合和室友一起來這裡點份拼盤，慢慢享用再走進校園上課。'
+                ],
+                comments: [
+                    { author: '企管大二・Mina', text: '花生培根厚牛堡的花生醬給超大方，吃完整個超飽！', time: '1 週前' }
+                ]
+            },
+            {
+                id: 'lhu-3',
+                name: '龍華排骨王・大份量便當',
+                category: '正餐便當',
+                location: '龍華街中段',
+                distance: '步行 4 分鐘',
+                price: '$90 - $125',
+                hours: '11:00 - 14:00 / 16:30 - 20:00',
+                rating: 4.6,
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80',
+                summary: '月底救星與大食量首選！免費加飯、每日熱湯與紅茶喝到飽，排骨厚實不裹厚粉。',
+                mustOrder: ['古早味炸排骨飯', '秘製滷雞腿飯', '雙拼招牌便當'],
+                content: [
+                    '說到龍華街中午排隊最長的便當店，絕對少不了「龍華排骨王」。老闆娘超級親切，看到學生總是會多夾一匙菜，還提供免費加飯服務。',
+                    '這裡的炸排骨走的是傳統薄粉路線，醃料入味且帶著淡淡五香與黑胡椒香氣，咬起來紮實有嚼勁；配菜每天都有十幾樣可選，炒得清爽不油膩。',
+                    '內用還有料多實在的紫菜蛋花湯跟微甜古早味紅茶無限暢飲，CP 值高到破表。'
+                ],
+                comments: [
+                    { author: '機械系・大壯', text: '打完系籃必吃，加飯不用錢對我們來說真的太友善了！', time: '3 天前' }
+                ]
+            },
+            {
+                id: 'lhu-4',
+                name: '迴龍站前・阿婆脆皮紅豆餅',
+                category: '銅板小吃',
+                location: '迴龍捷運站 1 號出口旁',
+                distance: '步行 7 分鐘',
+                price: '$20 - $50',
+                hours: '14:30 - 19:30（賣完提早收）',
+                rating: 4.8,
+                image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80',
+                summary: '搭捷運通勤必買的銅板下午茶！一顆 20 元爆漿奶油與萬丹紅豆，餅皮香脆。',
+                mustOrder: ['爆漿卡士達奶油', '綿密萬丹紅豆', '珍珠奶油雙餡'],
+                content: [
+                    '每天下午三點半左右，準備從迴龍站搭捷運回家的同學，總會被這股濃郁的奶香味吸引停下腳步。',
+                    '阿婆的紅豆餅外皮烤得像餅乾一樣薄脆，咬下去要小心燙口，因為裡面的卡士達奶油餡真的多到會爆漿！甜度控制得剛剛好，吃兩顆也不會膩。',
+                    '推薦必點「珍珠奶油」，Q 彈的黑糖珍珠配上滑順奶油，銅板價就能獲得滿滿幸福感。'
+                ],
+                comments: [
+                    { author: '應外系・Chloe', text: '每次搭捷運前都會買一顆奶油一顆紅豆，阿婆人超好！', time: '4 天前' }
+                ]
+            },
+            {
+                id: 'lhu-5',
+                name: '茶嶼製茶所・迴龍手搖專門',
+                category: '飲料甜點',
+                location: '萬壽路一段（近迴龍圓環）',
+                distance: '步行 6 分鐘',
+                price: '$45 - $85',
+                hours: '10:30 - 22:00',
+                rating: 4.7,
+                image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=900&q=80',
+                summary: '使用台灣小農鮮乳與現萃原茶，文青質感店面，微糖微冰剛剛好。',
+                mustOrder: ['焙火烏龍拿鐵', '黑糖粉粿鮮奶', '翡翠檸檬凍飲'],
+                content: [
+                    '天氣熱或是下午上課想提神，萬壽路上的「茶嶼製茶所」是許多龍華學生的心頭好。主打現萃原葉茶與手工自製粉粿，喝得出茶葉本身的回甘。',
+                    '最推薦「焙火烏龍拿鐵加粉粿」，重焙烏龍的炭焙香氣與濃郁鮮奶完美融合，搭配滑嫩微甜的手工粉粿，口感層次非常豐富。',
+                    '憑龍華科大實體或數位學生證，每杯還可以折抵 5 元喔！'
+                ],
+                comments: []
+            },
+            {
+                id: 'lhu-6',
+                name: '山禾拉麵屋・濃厚豚骨',
+                category: '聚餐首選',
+                location: '三多路商圈',
+                distance: '步行 9 分鐘',
+                price: '$190 - $280',
+                hours: '11:30 - 14:30 / 17:00 - 21:00',
+                rating: 4.8,
+                image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+                summary: '三多路隱藏版日系拉麵，炙燒叉燒香氣逼人，免費加麵一球，社團聚餐超適合。',
+                mustOrder: ['濃厚炙燒豚骨拉麵', '黑蒜油叉燒拉麵', '唐揚炸雞'],
+                content: [
+                    '想在龍華附近找一間環境舒適、口味又道地的聚餐餐廳，走一小段路到三多路的「山禾拉麵屋」絕對不會讓你失望。',
+                    '湯頭每天使用大骨熬煮超過十小時，喝起來濃郁卻不死鹹，還可以客製化麵條硬度與湯頭鹹度。上桌前用噴槍炙燒過的厚切叉燒更是入口即化。',
+                    '點拉麵即可免費續加一球細麵，非常適合剛結束報告或社團活動後，和三五好友一起來大快朵頤。'
+                ],
+                comments: [
+                    { author: '多媒體系・Leo', text: '黑蒜油超香！唐揚雞也很嫩，建議晚上六點前來比較不用排隊。', time: '6 天前' }
+                ]
+            },
+            {
+                id: 'lhu-7',
+                name: '老張手工水餃與酸辣湯',
+                category: '銅板小吃',
+                location: '龍華街尾段',
+                distance: '步行 5 分鐘',
+                price: '$70 - $110',
+                hours: '11:00 - 20:30（週六公休）',
+                rating: 4.5,
+                image: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=900&q=80',
+                summary: '現包現煮的飽滿高麗菜豬肉水餃，皮 Q 餡多，配上一碗料滿滿的酸辣湯超暖胃。',
+                mustOrder: ['高麗菜鮮肉水餃（10顆）', '韭菜水餃', '招牌酸辣湯', '小菜豆干海帶'],
+                content: [
+                    '如果不想吃太油膩的便當，龍華街尾段的老張水餃是很多女同學的午餐首選。每天都能看到老闆在店門口現包水餃，新鮮度滿分。',
+                    '水餃個頭不小，外皮厚薄適中且有彈性，高麗菜清脆鮮甜，不沾醬就很有味道。旁邊還有免費的蒜頭與自製辣椒油可以自由搭配。',
+                    '酸辣湯勾芡不會太厚重，木耳、豆腐、筍絲給得毫不手軟，冬天喝上一碗全身都暖起來。'
+                ],
+                comments: []
+            },
+            {
+                id: 'lhu-8',
+                name: '韓風小館・部隊鍋與石鍋拌飯',
+                category: '聚餐首選',
+                location: '萬壽路一段（近迴龍捷運站）',
+                distance: '步行 8 分鐘',
+                price: '$150 - $260',
+                hours: '11:30 - 21:00',
+                rating: 4.6,
+                image: 'https://images.unsplash.com/photo-1580651315530-69c8e0026377?auto=format&fit=crop&w=900&q=80',
+                summary: '內用韓式小菜無限續！起司部隊鍋配酥脆海鮮煎餅，平價又能吃出聚餐儀式感。',
+                mustOrder: ['雙人起司部隊鍋', '牛肉石鍋拌飯', '酥脆海鮮煎餅'],
+                content: [
+                    '靠近迴龍站的「韓風小館」是龍華同學慶生、期末聚餐的熱門據點。店內空間寬敞，座位安排非常適合 4 到 6 人小聚。',
+                    '最受歡迎的就是熱騰騰的起司部隊鍋，泡菜湯頭酸辣開胃，裡頭有滿滿的韓式年糕、午餐肉、豆腐與拉麵，放上一片濃郁起司融化後超級誘人。',
+                    '另外強烈推薦加點海鮮煎餅，邊緣煎得恰恰酥脆，沾上特製韓式醋醬讓人一片接一片停不下來。'
+                ],
+                comments: []
+            }
+        ];
+
+        // 依分類對應預設美食圖片 (供使用者投稿時自動配圖)
+        const CATEGORY_DEFAULT_IMAGES = {
+            '銅板小吃': 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+            '早午餐': 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80',
+            '正餐便當': 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80',
+            '宵夜激推': 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+            '飲料甜點': 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=900&q=80',
+            '聚餐首選': 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'
+        };
+
+        const CATEGORIES = ['全部', '銅板小吃', '早午餐', '正餐便當', '宵夜激推', '飲料甜點', '聚餐首選'];
+
+        /**
+         * 2. 應用程式狀態管理與 localStorage 持久化
+         */
+        const STORAGE_KEYS = {
+            ARTICLES: 'lhu_foodies_articles_v1',
+            FAVORITES: 'lhu_foodies_favorites_v1'
+        };
+
+        let articles = [];
+        let favorites = [];
+        let currentCategory = '全部';
+        let searchQuery = '';
+        let showFavoritesOnly = false;
+        let activeArticleId = null;
+        let lastRandomArticleId = null;
+
+        // 安全讀取 localStorage
+        function loadState() {
+            try {
+                const savedArticles = localStorage.getItem(STORAGE_KEYS.ARTICLES);
+                articles = savedArticles ? JSON.parse(savedArticles) : [...DEFAULT_ARTICLES];
+
+                const savedFavs = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+                favorites = savedFavs ? JSON.parse(savedFavs) : [];
+            } catch (e) {
+                console.warn('無法讀取 localStorage，使用預設資料：', e);
+                articles = [...DEFAULT_ARTICLES];
+                favorites = [];
+            }
+        }
+
+        // 安全儲存至 localStorage
+        function saveArticles() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.ARTICLES, JSON.stringify(articles));
+            } catch (e) {
+                console.warn('儲存文章失敗：', e);
+            }
+        }
+
+        function saveFavorites() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+            } catch (e) {
+                console.warn('儲存收藏失敗：', e);
+            }
+        }
+
+        /**
+         * 3. 通用 UI 工具：Toast 提示訊息 (取代 alert)
+         */
+        function showToast(message, icon = '✨') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-animate flex items-center gap-2 px-5 py-3 rounded-full bg-espresso text-white text-sm font-medium shadow-xl border border-mocha/40 mb-2';
+            toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        /**
+         * 4. 渲染分類篩選列
+         */
+        function renderCategories() {
+            const bar = document.getElementById('category-bar');
+            bar.innerHTML = CATEGORIES.map(cat => {
+                const isActive = currentCategory === cat && !showFavoritesOnly;
+                return `
+                    <button 
+                        data-cat="${cat}" 
+                        class="cat-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                            isActive 
+                                ? 'bg-espresso text-white shadow-md' 
+                                : 'bg-white text-mocha border border-sand hover:bg-softamber/50 hover:text-espresso'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            // 綁定分類點擊事件
+            bar.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showFavoritesOnly = false;
+                    currentCategory = btn.dataset.cat;
+                    updateFavFilterUI();
+                    renderCategories();
+                    renderArticles();
+                });
+            });
+        }
+
+        /**
+         * 5. 篩選並渲染美食卡片網格
+         */
+        function getFilteredArticles() {
+            return articles.filter(item => {
+                if (showFavoritesOnly && !favorites.includes(item.id)) return false;
+                if (!showFavoritesOnly && currentCategory !== '全部' && item.category !== currentCategory) return false;
+
+                if (searchQuery.trim() !== '') {
+                    const q = searchQuery.toLowerCase();
+                    const searchableText = [
+                        item.name,
+                        item.category,
+                        item.location,
+                        item.summary,
+                        ...(item.mustOrder || [])
+                    ].join(' ').toLowerCase();
+                    return searchableText.includes(q);
+                }
+                return true;
+            });
+        }
+
+        function renderArticles() {
+            const grid = document.getElementById('food-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countEl = document.getElementById('article-count');
+            const subtitleEl = document.getElementById('result-subtitle');
+
+            const filtered = getFilteredArticles();
+            countEl.textContent = filtered.length;
+
+            if (showFavoritesOnly) {
+                subtitleEl.textContent = '目前顯示：你的專屬龍華美食收藏清單';
+            } else if (searchQuery.trim() !== '') {
+                subtitleEl.textContent = `搜尋「${searchQuery}」的相關結果`;
+            } else {
+                subtitleEl.textContent = '精選龍華科大、迴龍捷運站、萬壽路一段與三多路人氣食記';
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const isFav = favorites.includes(item.id);
+                return `
+                    <article data-id="${item.id}" class="food-card group bg-white rounded-3xl overflow-hidden border border-sand/80 shadow-sm flex flex-col cursor-pointer">
+                        <!-- 圖片區 -->
+                        <div class="relative h-48 overflow-hidden bg-sand/30">
+                            <img 
+                                src="${item.image}" 
+                                onerror="this.onerror=null;this.src='https://placehold.co/600x400/EAE2D6/3B2F2F?text=LHU+Foodies';"
+                                alt="${item.name}" 
+                                class="w-full h-full object-cover"
+                                loading="lazy"
+                            >
+                            <!-- 分類標籤 -->
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-espresso text-xs font-bold shadow-sm">
+                                ${item.category}
+                            </span>
+                            <!-- 愛心收藏按鈕 -->
+                            <button 
+                                type="button"
+                                data-fav-id="${item.id}"
+                                class="card-fav-btn absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur-sm flex items-center justify-center shadow-sm transition-transform active:scale-90"
+                                aria-label="收藏"
+                            >
+                                <svg class="w-5 h-5 ${isFav ? 'text-terracotta fill-terracotta' : 'text-mocha'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                </svg>
+                            </button>
+                            <!-- 距離標籤 -->
+                            <span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full bg-espresso/75 backdrop-blur-sm text-white text-[11px] font-medium">
+                                🚶 ${item.distance}
+                            </span>
+                        </div>
+
+                        <!-- 卡片資訊區 -->
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 text-xs text-mocha mb-1.5">
+                                    <span class="truncate">📍 ${item.location}</span>
+                                    <span class="shrink-0 font-bold text-espresso flex items-center gap-0.5">
+                                        <span class="text-amber-500">★</span> ${Number(item.rating).toFixed(1)}
+                                    </span>
+                                </div>
+                                <h4 class="font-serif text-lg font-bold text-espresso group-hover:text-terracotta transition-colors line-clamp-1 mb-2">
+                                    ${item.name}
+                                </h4>
+                                <p class="text-xs sm:text-sm text-mocha/90 line-clamp-2 leading-relaxed mb-4">
+                                    ${item.summary}
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-sand/60 flex items-center justify-between text-xs">
+                                <span class="font-bold text-terracotta bg-softamber/70 px-2.5 py-1 rounded-lg">${item.price}</span>
+                                <span class="text-mocha font-medium group-hover:translate-x-1 transition-transform">閱讀食記 →</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // 綁定卡片點擊開啟詳情與愛心收藏事件
+            grid.querySelectorAll('.food-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    const favBtn = e.target.closest('.card-fav-btn');
+                    if (favBtn) {
+                        e.stopPropagation();
+                        toggleFavorite(favBtn.dataset.favId);
+                        return;
+                    }
+                    openDetailModal(card.dataset.id);
+                });
+            });
+        }
+
+        /**
+         * 6. 收藏功能邏輯
+         */
+        function toggleFavorite(id) {
+            const index = favorites.indexOf(id);
+            if (index === -1) {
+                favorites.push(id);
+                showToast('已加入你的美食收藏清單', '❤️');
+            } else {
+                favorites.splice(index, 1);
+                showToast('已從收藏清單移除', '🤍');
+            }
+            saveFavorites();
+            updateFavFilterUI();
+            renderArticles();
+
+            // 如果詳情彈窗正開著同一篇文章，同步更新愛心狀態
+            if (activeArticleId === id) {
+                updateModalFavIcon(id);
+            }
+        }
+
+        function updateFavFilterUI() {
+            const badge = document.getElementById('fav-count-badge');
+            const btn = document.getElementById('fav-filter-btn');
+            const icon = document.getElementById('fav-filter-icon');
+
+            badge.textContent = favorites.length;
+            if (showFavoritesOnly) {
+                btn.classList.add('bg-softamber', 'border-terracotta');
+                icon.classList.add('text-terracotta', 'fill-terracotta');
+            } else {
+                btn.classList.remove('bg-softamber', 'border-terracotta');
+                icon.classList.remove('text-terracotta', 'fill-terracotta');
+            }
+        }
+
+        /**
+         * 7. 文章詳情彈窗與學生留言區
+         */
+        function openDetailModal(id) {
+            const item = articles.find(a => a.id === id);
+            if (!item) return;
+
+            activeArticleId = id;
+            const modal = document.getElementById('detail-modal');
+
+            const imgEl = document.getElementById('modal-img');
+            imgEl.src = item.image;
+            imgEl.alt = item.name;
+            imgEl.onerror = function() {
+                this.onerror = null;
+                this.src = 'https://placehold.co/900x500/EAE2D6/3B2F2F?text=LHU+Foodies';
+            };
+
+            document.getElementById('modal-category').textContent = item.category;
+            document.getElementById('modal-title').textContent = item.name;
+            document.getElementById('modal-location').textContent = item.location;
+            document.getElementById('modal-distance').textContent = item.distance;
+            document.getElementById('modal-price').textContent = item.price;
+            document.getElementById('modal-rating').textContent = `★ ${Number(item.rating).toFixed(1)} / 5.0`;
+            document.getElementById('modal-hours').textContent = item.hours || '依店家現場公告為主';
+
+            // 必點推薦菜單
+            const mustOrderEl = document.getElementById('modal-must-order');
+            mustOrderEl.innerHTML = (item.mustOrder || []).map(dish => `
+                <span class="px-3 py-1.5 rounded-xl bg-softamber/80 text-espresso text-xs sm:text-sm font-medium border border-sand">
+                    ${dish}
+                </span>
+            `).join('');
+
+            // 完整心得文章
+            const contentEl = document.getElementById('modal-content');
+            const paragraphs = Array.isArray(item.content) ? item.content : [item.content];
+            contentEl.innerHTML = paragraphs.map(p => `<p>${p}</p>`).join('');
+
+            updateModalFavIcon(id);
+            renderComments(item);
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateModalFavIcon(id) {
+            const icon = document.getElementById('modal-fav-icon');
+            const isFav = favorites.includes(id);
+            if (isFav) {
+                icon.classList.add('text-terracotta', 'fill-terracotta');
+                icon.classList.remove('text-mocha');
+            } else {
+                icon.classList.remove('text-terracotta', 'fill-terracotta');
+                icon.classList.add('text-mocha');
+            }
+        }
+
+        function renderComments(item) {
+            const listEl = document.getElementById('modal-comments-list');
+            const countEl = document.getElementById('modal-comment-count');
+            const comments = item.comments || [];
+
+            countEl.textContent = `${comments.length} 則留言`;
+
+            if (comments.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-mocha text-center py-4 bg-white/60 rounded-xl border border-dashed border-sand">目前還沒有留言，快來當第一個分享心得的龍華同學！</p>`;
+                return;
+            }
+
+            listEl.innerHTML = comments.map(c => `
+                <div class="bg-white p-3.5 rounded-2xl border border-sand/70 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-bold text-espresso">${escapeHTML(c.author)}</span>
+                        <span class="text-[11px] text-mocha/70">${c.time}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-espresso/90 leading-relaxed">${escapeHTML(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeArticleId = null;
+        }
+
+        // 防止 XSS 的簡易字元轉義
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, match => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[match]));
+        }
+
+        /**
+         * 8. 「今天吃什麼？」隨機推薦功能
+         */
+        let isSpinning = false;
+
+        function spinRandomFood() {
+            if (isSpinning) return;
+            const selectedCat = document.getElementById('random-category-select').value;
+            const pool = selectedCat === '全部' 
+                ? articles 
+                : articles.filter(a => a.category === selectedCat);
+
+            const resultBox = document.getElementById('random-result-box');
+            const openDetailBtn = document.getElementById('random-open-detail-btn');
+            const spinBtn = document.getElementById('spin-random-btn');
+
+            if (pool.length === 0) {
+                resultBox.innerHTML = `<p class="text-sm text-terracotta font-medium">這個分類目前沒有店家，換個分類試試！</p>`;
+                openDetailBtn.classList.add('hidden');
+                return;
+            }
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.textContent = '命運轉動中...';
+            openDetailBtn.classList.add('hidden');
+
+            let ticks = 0;
+            const maxTicks = 14;
+            const interval = setInterval(() => {
+                const tempItem = pool[Math.floor(Math.random() * pool.length)];
+                resultBox.innerHTML = `
+                    <span class="text-xs font-bold text-terracotta bg-softamber px-2.5 py-0.5 rounded-full mb-2">${tempItem.category}</span>
+                    <h4 class="font-serif text-lg font-bold text-espresso">${tempItem.name}</h4>
+                `;
+                ticks++;
+
+                if (ticks >= maxTicks) {
+                    clearInterval(interval);
+                    const winner = pool[Math.floor(Math.random() * pool.length)];
+                    lastRandomArticleId = winner.id;
+
+                    resultBox.innerHTML = `
+                        <span class="text-xs font-bold text-white bg-terracotta px-3 py-0.5 rounded-full mb-2 shadow-sm">🎉 就決定吃這家！</span>
+                        <h4 class="font-serif text-xl font-bold text-espresso mb-1">${winner.name}</h4>
+                        <p class="text-xs text-mocha mb-2">📍 ${winner.location}・🚶 ${winner.distance}</p>
+                        <p class="text-xs font-bold text-terracotta">${winner.price} ｜ ⭐ ${Number(winner.rating).toFixed(1)}</p>
+                    `;
+                    openDetailBtn.classList.remove('hidden');
+                    spinBtn.disabled = false;
+                    spinBtn.textContent = '不滿意，再抽一次！';
+                    isSpinning = false;
+                }
+            }, 85);
+        }
+
+        /**
+         * 9. 事件綁定與初始化
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderCategories();
+            updateFavFilterUI();
+            renderArticles();
+
+            // Logo 點擊重置
+            document.getElementById('logo-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                currentCategory = '全部';
+                searchQuery = '';
+                showFavoritesOnly = false;
+                document.getElementById('search-input').value = '';
+                document.getElementById('clear-search-btn').classList.add('hidden');
+                updateFavFilterUI();
+                renderCategories();
+                renderArticles();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Hero 精選按鈕
+            document.getElementById('hero-read-btn').addEventListener('click', () => {
+                openDetailModal(articles[0]?.id || 'lhu-1');
+            });
+
+            // 即時搜尋
+            const searchInput = document.getElementById('search-input');
+            const clearSearchBtn = document.getElementById('clear-search-btn');
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', searchQuery === '');
+                renderArticles();
+            });
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                renderArticles();
+            });
+
+            // 收藏清單切換
+            document.getElementById('fav-filter-btn').addEventListener('click', () => {
+                showFavoritesOnly = !showFavoritesOnly;
+                updateFavFilterUI();
+                renderCategories();
+                renderArticles();
+            });
+
+            // 空狀態重置按鈕
+            document.getElementById('reset-filters-btn').addEventListener('click', () => {
+                currentCategory = '全部';
+                searchQuery = '';
+                showFavoritesOnly = false;
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                updateFavFilterUI();
+                renderCategories();
+                renderArticles();
+            });
+
+            // 詳情彈窗控制
+            document.getElementById('close-detail-modal').addEventListener('click', closeDetailModal);
+            document.getElementById('detail-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'detail-modal') closeDetailModal();
+            });
+            document.getElementById('modal-fav-btn').addEventListener('click', () => {
+                if (activeArticleId) toggleFavorite(activeArticleId);
+            });
+
+            // 新增學生留言
+            document.getElementById('comment-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!activeArticleId) return;
+
+                const authorInput = document.getElementById('comment-author');
+                const textInput = document.getElementById('comment-text');
+                const author = authorInput.value.trim();
+                const text = textInput.value.trim();
+                if (!author || !text) return;
+
+                const item = articles.find(a => a.id === activeArticleId);
+                if (item) {
+                    if (!item.comments) item.comments = [];
+                    item.comments.unshift({ author, text, time: '剛剛' });
+                    saveArticles();
+                    renderComments(item);
+                    authorInput.value = '';
+                    textInput.value = '';
+                    showToast('留言已發佈！感謝你的分享', '💬');
+                }
+            });
+
+            // 隨機推薦彈窗控制
+            const randomModal = document.getElementById('randomizer-modal');
+            document.getElementById('open-randomizer-btn').addEventListener('click', () => {
+                randomModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            const closeRandomModal = () => {
+                randomModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+            document.getElementById('close-randomizer-modal').addEventListener('click', closeRandomModal);
+            randomModal.addEventListener('click', (e) => {
+                if (e.target.id === 'randomizer-modal') closeRandomModal();
+            });
+            document.getElementById('spin-random-btn').addEventListener('click', spinRandomFood);
+            document.getElementById('random-open-detail-btn').addEventListener('click', () => {
+                if (lastRandomArticleId) {
+                    closeRandomModal();
+                    openDetailModal(lastRandomArticleId);
+                }
+            });
+
+            // 投稿美食彈窗控制
+            const submitModal = document.getElementById('submit-modal');
+            document.getElementById('open-submit-btn').addEventListener('click', () => {
+                submitModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+            const closeSubmitModal = () => {
+                submitModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+            document.getElementById('close-submit-modal').addEventListener('click', closeSubmitModal);
+            document.getElementById('cancel-submit-btn').addEventListener('click', closeSubmitModal);
+            submitModal.addEventListener('click', (e) => {
+                if (e.target.id === 'submit-modal') closeSubmitModal();
+            });
+
+            // 投稿表單送出
+            document.getElementById('submit-food-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const category = document.getElementById('sub-category').value;
+                const mustOrderRaw = document.getElementById('sub-must-order').value;
+                const mustOrderList = mustOrderRaw.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+
+                const newArticle = {
+                    id: 'lhu-user-' + Date.now(),
+                    name: document.getElementById('sub-name').value.trim(),
+                    category: category,
+                    location: document.getElementById('sub-location').value.trim(),
+                    distance: document.getElementById('sub-distance').value.trim(),
+                    price: document.getElementById('sub-price').value.trim(),
+                    hours: '依店家現場公告為主',
+                    rating: parseFloat(document.getElementById('sub-rating').value) || 4.5,
+                    image: CATEGORY_DEFAULT_IMAGES[category] || CATEGORY_DEFAULT_IMAGES['銅板小吃'],
+                    summary: document.getElementById('sub-summary').value.trim(),
+                    mustOrder: mustOrderList.length > 0 ? mustOrderList : ['店家招牌餐點'],
+                    content: document.getElementById('sub-content').value.trim().split('\n').filter(Boolean),
+                    comments: []
+                };
+
+                articles.unshift(newArticle);
+                saveArticles();
+
+                // 切換回全部以立即看到新投稿
+                showFavoritesOnly = false;
+                currentCategory = '全部';
+                updateFavFilterUI();
+                renderCategories();
+                renderArticles();
+
+                e.target.reset();
+                closeSubmitModal();
+                showToast(`已成功發佈《${newArticle.name}》！`, '🎉');
+            });
+        });
+    </script>
+</body>
+</html>
